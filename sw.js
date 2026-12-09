@@ -1,7 +1,7 @@
 // Ground Station Daily Check — V4 Service Worker
 // Caches every app file so the iPad works fully offline after the first online launch.
 // To publish an update: change CACHE below, upload, then open the app once with Wi-Fi.
-const CACHE = "gs-checklist-v4-20261208-2";
+const CACHE = "gs-checklist-v4-20261209-1";
 const CACHE_PREFIX = "gs-checklist-v4-";
 const APP_FILES = [
   "./",
@@ -46,14 +46,22 @@ self.addEventListener("fetch", event => {
 
   // Pages: try the network briefly (to pick up updates), otherwise serve the cached page at once.
   if (req.mode === "navigate") {
-    const page = url.pathname.endsWith("admin.html") ? "./admin.html" : "./index.html";
+    const page = new URL(url.pathname.endsWith("admin.html") ? "./admin.html" : "./index.html", self.registration.scope).href;
+    const fromCache = () => caches.open(CACHE)
+      .then(c => c.match(page).then(r => r || c.match(new URL("./", self.registration.scope).href)))
+      .then(r => r || caches.match(page, { ignoreSearch: true }))
+      .then(r => r || new Response(
+        "<!doctype html><meta name=viewport content='width=device-width'><body style='font:18px -apple-system;padding:40px'>" +
+        "<h2>Not saved for offline yet</h2><p>Connect to Wi-Fi, open the app once and wait until the top shows <b>Online · offline ready</b>.</p>",
+        { headers: { "Content-Type": "text/html; charset=utf-8" } }));
     event.respondWith(
       Promise.race([fetch(req), timeout(NAV_TIMEOUT_MS)])
         .then(res => {
-          if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(page, copy)); }
-          return res;
+          // Safari refuses redirected responses for navigations, so only cache clean 200s
+          if (res && res.ok && !res.redirected) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(page, copy)); }
+          return res && res.ok ? res : fromCache();
         })
-        .catch(() => caches.match(page, { ignoreSearch: true }).then(r => r || caches.match("./index.html")))
+        .catch(fromCache)
     );
     return;
   }

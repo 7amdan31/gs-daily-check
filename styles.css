@@ -85,7 +85,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--text-2); font-weight: 500; white-space: nowrap;
 }
 .pill-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
-.pill-status.is-online .dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.pill-status.is-online .dot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.pill-status.not-ready { color: var(--warn); border-color: var(--warn); }
+.pill-status.not-ready .dot { background: var(--warn); box-shadow: 0 0 0 4px var(--warn-soft); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
 .icon-btn {
   width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--line);
   background: var(--surface); display: grid; place-items: center; color: var(--text-2); flex: none;

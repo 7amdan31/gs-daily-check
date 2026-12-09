@@ -403,17 +403,41 @@ function updateThemeButton() {
 }
 
 // ==================== NETWORK PILL ====================
+const OFFLINE_FILE_COUNT = 12; // must match APP_FILES in sw.js
+let offlineReady = false;
+
+/** True only when the service worker controls this page and every app file is cached. */
+async function checkOfflineReady() {
+  try {
+    if (!("serviceWorker" in navigator) || !window.caches) return false;
+    if (!navigator.serviceWorker.controller) return false;
+    const key = (await caches.keys()).find(k => k.startsWith("gs-checklist-v4-"));
+    if (!key) return false;
+    return (await (await caches.open(key)).keys()).length >= OFFLINE_FILE_COUNT;
+  } catch { return false; }
+}
+
 function initNetworkPill() {
   const update = () => {
     const el = document.getElementById("netPill");
     if (!el) return;
     const online = navigator.onLine;
-    el.classList.toggle("is-online", online);
-    el.querySelector("span:last-child").textContent = online ? "Online" : "Offline ready";
+    el.classList.toggle("is-online", online && offlineReady);
+    el.classList.toggle("not-ready", !offlineReady);
+    el.querySelector("span:last-child").textContent =
+      offlineReady ? (online ? "Online · offline ready" : "Offline mode")
+                   : (online ? "Saving for offline…" : "Not saved for offline");
   };
-  window.addEventListener("online", update);
+  const recheck = async () => {
+    offlineReady = await checkOfflineReady();
+    update();
+    if (!offlineReady && navigator.onLine) setTimeout(recheck, 2000);
+  };
+  window.addEventListener("online", recheck);
   window.addEventListener("offline", update);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", recheck);
   update();
+  recheck();
 }
 
 // ==================== ADMIN PASSWORD ====================
