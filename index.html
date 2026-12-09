@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GS Check" />
+  <meta name="theme-color" content="#2f6fed" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Ground Station Daily Check</title>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <button class="logo" id="logoBtn" aria-label="Ground Station Daily Check"></button>
+    <div>
+      <div class="brand-t">Daily Shift Check</div>
+      <div class="brand-s" id="todayLabel">Ground Station</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill-status" id="netPill"><span class="dot"></span><span>Offline ready</span></span>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark"></button>
+  </div>
+</header>
+
+<!-- ======================= CHECK SCREEN ======================= -->
+<main id="screen-check">
+  <section class="hero">
+    <div class="card hero-main">
+      <button class="hero-more" id="moreBtn" aria-label="Draft options"></button>
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 116 116"><circle class="bg" cx="58" cy="58" r="50"/><circle class="fg" id="ringFg" cx="58" cy="58" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+        <div class="ring-txt"><div><b class="num" id="ringPct">0%</b><span class="num" id="ringCount">0 / 0</span></div></div>
+      </div>
+      <div class="hero-body">
+        <div class="eyebrow">Today's check</div>
+        <div class="hero-title" id="heroTitle">Ready to start</div>
+        <div class="hero-next" id="heroNext"></div>
+        <button class="btn btn-primary btn-big" id="primaryBtn"></button>
+      </div>
+    </div>
+    <div class="card attn">
+      <div class="attn-head"><h3>Needs attention</h3><span class="count ok" id="attnCount">0</span></div>
+      <div class="attn-list" id="attnList"></div>
+      <div class="attn-todo" id="todoList"></div>
+    </div>
+  </section>
+
+  <nav class="sections" id="sections" aria-label="Checklist pages"></nav>
+
+  <div id="sectionView"></div>
+</main>
+
+<!-- ======================= SAVED SCREEN ======================= -->
+<main id="screen-saved" class="hide">
+  <div class="card saved">
+    <div class="big-ic" id="savedIcon"></div>
+    <h2 id="savedTitle">Shift saved</h2>
+    <p id="savedMeta"></p>
+    <div class="steps">
+      <div><span class="n">1</span><span>Tap <b>Save PDF</b> below</span></div>
+      <div><span class="n">2</span><span>Choose <b>Save to Files</b> → your reports folder</span></div>
+      <div><span class="n">3</span><span>Tap <b>Done</b> — the next shift starts with a clean check</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary btn-big" id="savePdfBtn" disabled>Preparing PDF…</button>
+      <button class="btn btn-big" id="doneBtn">Done</button>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= GUIDE ======================= -->
+<div class="scrim" id="guide">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <div class="g-prog"><i id="gProg"></i></div>
+    <div class="sheet-in">
+      <div class="g-top">
+        <div class="crumb" id="gCrumb"></div>
+        <button class="icon-btn" id="gClose" aria-label="Close"></button>
+      </div>
+      <div class="g-title-row"><h2 id="gTitle"></h2><div id="gRange"></div></div>
+      <!-- fixed-height body: Back / Next never move between number and choice steps -->
+      <div class="g-body">
+        <form id="gNumForm" class="big-input" autocomplete="off">
+          <input id="gIn" type="text" inputmode="decimal" enterkeyhint="next" placeholder="Enter reading" autocomplete="off" />
+          <span class="u" id="gUnit"></span>
+        </form>
+        <div class="quick" id="gQuick"></div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn" id="gBack"></button>
+        <button type="button" class="btn btn-primary" id="gNext"></button>
+      </div>
+      <div class="kbd-hint" id="gHint"></div>
+    </div>
+  </div>
+</div>
+
+<script src="pdf-lib.min.js"></script>
+<script src="core.js"></script>
+<script src="staff.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2f6fed" />
+  <meta name="robots" content="noindex" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>GS Daily Check · Admin</title>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo" id="logoMark" aria-hidden="true"></div>
+    <div>
+      <div class="brand-t">Admin</div>
+      <div class="brand-s">Reports · Export · Settings</div>
+    </div>
+    <div class="spacer"></div>
+    <nav class="tabs hide" id="tabs">
+      <button data-tab="reports" class="on">Reports</button>
+      <button data-tab="data">Export &amp; Backup</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark"></button>
+    <button class="btn btn-sm" id="exitBtn">Exit admin</button>
+  </div>
+</header>
+
+<!-- locked state -->
+<main id="gate" class="hide">
+  <div class="card gate">
+    <div class="big-ic" id="gateIcon"></div>
+    <h2 style="margin:0 0 6px">Admin is locked</h2>
+    <p class="muted" style="margin:0 0 20px">Reports, export, restore and settings need the admin password.</p>
+    <div class="actions-row" style="justify-content:center">
+      <a class="btn" href="index.html">Back to check</a>
+      <button class="btn btn-primary" id="unlockBtn">Unlock</button>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= REPORTS ======================= -->
+<main id="tab-reports" class="hide">
+  <div class="stats" id="stats"></div>
+  <section class="card panel">
+    <div class="panel-h">
+      <div><h2>Parameter trend</h2><p>Compare one numeric reading across saved shifts</p></div>
+      <select class="field" id="compareSel" style="width:min(100%,380px);margin:0"></select>
+    </div>
+    <div class="chart-box" id="compareChart"></div>
+    <div class="table-wrap"><table id="compareTable"></table></div>
+  </section>
+  <section class="card panel">
+    <div class="panel-h">
+      <div><h2>Saved shift reports</h2><p>Stored on this iPad until you clear them</p></div>
+      <div class="actions-row">
+        <select class="field" id="filterShift" style="width:auto;margin:0;min-height:42px"></select>
+        <button class="btn btn-sm btn-primary" id="csvBtn2">Export CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date / time</th><th>Shift</th><th>In-charge</th><th>Done</th><th>Alerts</th><th>Remarks</th><th></th></tr></thead>
+      <tbody id="archiveBody"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<!-- ======================= EXPORT & BACKUP ======================= -->
+<main id="tab-data" class="hide">
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Export to Excel</h2><p>One CSV with every saved shift (opens in Excel). Includes an Alerts column.</p></div></div>
+    <button class="btn btn-primary" id="csvBtn">Export CSV</button>
+  </section>
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Storage on this iPad</h2><p id="storageText"></p></div></div>
+    <div class="meter" id="storageMeter"><i></i></div>
+    <p class="muted" style="font-size:14px;margin:10px 0 0">When it gets high: export CSV (and PDFs), then use <b>Clear all reports</b> below.</p>
+  </section>
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Backup &amp; restore</h2><p>Backup keeps reports <i>and</i> checklist settings in one JSON file.</p></div></div>
+    <div class="actions-row">
+      <button class="btn" id="backupBtn">Download backup (JSON)</button>
+      <label class="btn">Restore from backup…<input type="file" id="restoreInput" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+  <section class="card panel" style="border-color:color-mix(in srgb,var(--bad) 40%,var(--line))">
+    <div class="panel-h"><div><h2>Clean up</h2><p>These cannot be undone. Export first.</p></div></div>
+    <div class="actions-row">
+      <button class="btn" id="removeDemoBtn">Remove sample records</button>
+      <button class="btn btn-ghost-danger" id="clearDraftBtn">Clear current draft</button>
+      <button class="btn btn-danger" id="clearAllBtn">Clear all reports…</button>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= SETTINGS ======================= -->
+<main id="tab-settings" class="hide">
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Shift in-charge list</h2><p>Comma-separated. Shown as buttons at sign-off.</p></div></div>
+    <div class="actions-row"><input class="field" id="engInput" style="flex:1;min-width:260px;margin:0"><button class="btn btn-primary" id="engSave">Save team</button></div>
+  </section>
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Add parameter</h2><p>Numeric reading or two-option toggle (e.g. "Online/Offline", first option = normal)</p></div></div>
+    <div class="add-grid">
+      <select class="field" id="newSec"></select>
+      <input class="field" id="newGroup" placeholder="Subsystem (e.g. HPA-A)">
+      <input class="field" id="newLabel" placeholder="Parameter name">
+      <select class="field" id="newType"><option value="number">Numeric reading</option><option value="toggle">Two-option toggle</option></select>
+      <input class="field" id="newMeta" placeholder="Unit, or options A/B">
+      <button class="btn btn-ok" id="addBtn">Add</button>
+    </div>
+  </section>
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Reference &amp; allowed range</h2><p>Leave Min/Max empty for no range check. Leave Ref empty to hide the Ref button.</p></div></div>
+    <div id="cfgList"></div>
+  </section>
+  <section class="card panel">
+    <div class="panel-h"><div><h2>Security &amp; reset</h2></div></div>
+    <div class="actions-row">
+      <button class="btn" id="pwChange">Change admin password</button>
+      <button class="btn btn-ghost-danger" id="resetTpl">Reset checklist to default…</button>
+    </div>
+  </section>
+</main>
+
+<!-- report preview -->
+<div class="scrim" id="reportModal">
+  <div class="sheet sheet-lg">
+    <div class="sheet-in">
+      <div class="panel-h" style="margin-bottom:12px">
+        <div><h2 class="sheet-h" style="margin:0" id="reportTitle">Report</h2></div>
+        <div class="actions-row">
+          <button class="btn btn-primary btn-sm" id="reportPdfBtn" disabled>Preparing PDF…</button>
+          <button class="btn btn-sm" id="reportClose">Close</button>
+        </div>
+      </div>
+      <div class="report-doc" id="reportContent"></div>
+    </div>
+  </div>
+</div>
+
+<script src="pdf-lib.min.js"></script>
+<script src="core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

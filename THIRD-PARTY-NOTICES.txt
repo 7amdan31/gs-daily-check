@@ -1,0 +1,6 @@
+pdf-lib
+Copyright (c) 2019 Andrew Dillon
+License: MIT
+Project: https://github.com/Hopding/pdf-lib
+
+The bundled pdf-lib.min.js is stored locally so PDF creation continues to work offline.
